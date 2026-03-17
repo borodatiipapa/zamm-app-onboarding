@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZAMM Onboarding Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07111f;--bg2:#091728;--card:rgba(255,255,255,.05);--border:rgba(255,255,255,.1);
+  --cyan:#22d3ee;--indigo:#818cf8;--emerald:#6ee7b7;--rose:#fda4af;--amber:#fcd34d;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;--white:#fff;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Manrope',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.bg-glow{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at top left,rgba(56,189,248,.16),transparent 28%),radial-gradient(circle at top right,rgba(99,102,241,.14),transparent 24%),linear-gradient(180deg,#07111f,#091728)}
+
+/* Layout */
+.app{position:relative;max-width:1600px;margin:0 auto;display:flex;min-height:100vh}
+.sidebar{width:320px;border-right:1px solid var(--border);background:rgba(2,6,23,.5);backdrop-filter:blur(12px);padding:24px;flex-shrink:0;overflow-y:auto;max-height:100vh;position:sticky;top:0}
+.main{flex:1;padding:32px;overflow-y:auto}
+
+/* Sidebar */
+.logo-row{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.logo-icon{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,var(--cyan),var(--indigo));display:flex;align-items:center;justify-content:center;color:#0f172a;box-shadow:0 8px 24px rgba(34,211,238,.2)}
+.logo-icon svg{width:24px;height:24px}
+.logo-label{font-size:11px;text-transform:uppercase;letter-spacing:.24em;color:rgba(34,211,238,.8)}
+.logo-title{font-size:20px;font-weight:800;color:var(--white)}
+
+.progress-box{border-radius:24px;border:1px solid var(--border);background:var(--card);padding:16px;margin-bottom:24px}
+.progress-header{display:flex;justify-content:space-between;font-size:14px;color:var(--text2);margin-bottom:8px}
+.progress-header span:last-child{font-weight:600;color:var(--white)}
+.progress-bar{height:8px;border-radius:99px;background:#1e293b;overflow:hidden}
+.progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),#38bdf8,var(--indigo));transition:width .5s ease}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.stat-mini{background:rgba(15,23,42,.7);border-radius:16px;padding:12px}
+.stat-mini-label{font-size:13px;color:var(--text3)}
+.stat-mini-value{font-size:18px;font-weight:600;color:var(--white);margin-top:4px}
+
+/* Nav */
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav-btn{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;border-radius:16px;border:none;background:transparent;color:var(--text2);font-size:14px;font-family:inherit;cursor:pointer;transition:all .2s;text-align:left}
+.nav-btn:hover{background:rgba(255,255,255,.05);color:var(--white)}
+.nav-btn.active{background:linear-gradient(90deg,rgba(34,211,238,.12),rgba(129,140,248,.12));color:var(--white);box-shadow:inset 0 0 0 1px rgba(34,211,238,.2)}
+.nav-btn svg{width:16px;height:16px;flex-shrink:0}
+
+/* Badges */
+.badges-box{margin-top:24px;border-radius:24px;border:1px solid rgba(252,211,77,.1);background:rgba(252,211,77,.05);padding:16px}
+.badges-title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#fde68a;margin-bottom:8px}
+.badges-title svg{width:16px;height:16px}
+.badge-list{display:flex;flex-wrap:wrap;gap:8px}
+.badge{border-radius:99px;border:1px solid rgba(252,211,77,.2);background:rgba(252,211,77,.1);padding:4px 12px;font-size:12px;color:#fef3c7}
+.badge-empty{font-size:12px;color:var(--text3)}
+
+/* Header */
+.header{border-radius:28px;border:1px solid var(--border);background:var(--card);backdrop-filter:blur(12px);padding:24px;margin-bottom:24px}
+.crumbs{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text3);margin-bottom:12px;flex-wrap:wrap}
+.crumbs .current{color:var(--white)}
+.crumbs svg{width:16px;height:16px}
+.header-content{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.header h1{font-size:28px;font-weight:800;color:var(--white);line-height:1.2}
+.header .subtitle{font-size:14px;color:var(--text2);margin-top:8px;max-width:720px;line-height:1.7}
+.header-progress{min-width:260px;border-radius:24px;border:1px solid var(--border);background:rgba(2,6,23,.5);padding:16px}
+.header-progress-label{display:flex;justify-content:space-between;font-size:11px;text-transform:uppercase;letter-spacing:.2em;color:var(--text3);margin-bottom:8px}
+.header-progress-stats{display:flex;gap:16px;margin-top:12px;font-size:12px;color:var(--text3)}
+.header-progress-stats svg{width:14px;height:14px}
+
+/* Cards Grid */
+.cards-grid{display:grid;gap:16px}
+.cards-2{grid-template-columns:repeat(2,1fr)}
+.cards-3{grid-template-columns:repeat(3,1fr)}
+.cards-4{grid-template-columns:repeat(4,1fr)}
+
+/* Stat Card */
+.stat-card{border-radius:24px;border:1px solid var(--border);background:var(--card);padding:16px;backdrop-filter:blur(8px)}
+.stat-card-icon{width:36px;height:36px;border-radius:16px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;color:#7dd3fc;margin-bottom:12px}
+.stat-card-icon svg{width:20px;height:20px}
+.stat-card-label{font-size:14px;color:var(--text3)}
+.stat-card-value{font-size:24px;font-weight:600;color:var(--white);margin-top:4px}
+.stat-card-hint{font-size:12px;color:var(--text3);margin-top:8px}
+
+/* Module Card */
+.module-card{border-radius:24px;border:1px solid var(--border);background:rgba(2,6,23,.5);padding:16px;cursor:pointer;transition:all .2s;text-align:left}
+.module-card:hover{transform:translateY(-2px);border-color:rgba(34,211,238,.2);background:rgba(15,23,42,.8)}
+.module-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.module-card-icon{width:44px;height:44px;border-radius:16px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;color:var(--cyan)}
+.module-card-icon svg{width:20px;height:20px}
+.module-card-badge{border-radius:99px;padding:4px 12px;font-size:12px}
+.module-card-badge.done{background:rgba(16,185,129,.15);color:var(--emerald)}
+.module-card-badge.pending{background:#1e293b;color:var(--text2)}
+.module-card-step{font-size:11px;text-transform:uppercase;letter-spacing:.18em;color:var(--text3);margin-bottom:4px}
+.module-card h3{font-size:15px;font-weight:700;color:var(--white)}
+.module-card p{font-size:14px;color:var(--text3);margin-top:8px;line-height:1.7}
+.module-card-footer{display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-top:16px}
+
+/* Layout helpers */
+.split{display:grid;gap:24px}
+.split-main{grid-template-columns:1.35fr .65fr}
+.split-modules{grid-template-columns:.72fr 1.28fr}
+.split-journey{grid-template-columns:1.1fr .9fr}
+.split-checklist{grid-template-columns:1fr .85fr}
+.space-y>*+*{margin-top:20px}
+
+/* Content blocks */
+.block{border-radius:28px;border:1px solid var(--border);background:var(--card);padding:20px}
+.block-dark{background:rgba(2,6,23,.5)}
+.block-tip{border-color:rgba(16,185,129,.1);background:rgba(16,185,129,.05)}
+.block-warn{border-color:rgba(253,164,175,.1);background:rgba(253,164,175,.05)}
+.block-info{border-color:rgba(129,140,248,.1);background:rgba(129,140,248,.05)}
+.block-amber{border-color:rgba(252,211,77,.1);background:rgba(252,211,77,.05)}
+.block-cyan{border-color:rgba(34,211,238,.1);background:rgba(34,211,238,.05)}
+.block h2,.block h3{font-weight:700;color:var(--white)}
+.block h2{font-size:18px}
+.block h3{font-size:16px;margin-bottom:12px}
+.block p,.block li{font-size:14px;line-height:1.8;color:var(--text2)}
+.block-header{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-bottom:12px}
+.block-header svg{width:16px;height:16px}
+.block-header.text-cyan{color:var(--cyan)}
+.block-header.text-indigo{color:var(--indigo)}
+.block-header.text-emerald{color:var(--emerald)}
+.block-header.text-rose{color:var(--rose)}
+.block-header.text-amber{color:var(--amber)}
+.block-header.text-white{color:var(--white)}
+
+/* Slide progress */
+.slide-dots{display:flex;gap:8px;margin-bottom:20px}
+.slide-dot{flex:1;height:8px;border-radius:99px;background:#1e293b;transition:background .3s}
+.slide-dot.active{background:var(--cyan)}
+
+/* Quiz */
+.quiz-option{width:100%;border-radius:16px;border:1px solid var(--border);background:rgba(255,255,255,.05);padding:12px;text-align:left;font-size:14px;color:var(--text2);cursor:pointer;transition:all .2s;font-family:inherit;margin-bottom:12px;display:block}
+.quiz-option:hover{background:rgba(255,255,255,.1)}
+.quiz-option.chosen{border-color:rgba(34,211,238,.3);background:rgba(34,211,238,.1);color:var(--white)}
+.quiz-option.correct-ring{box-shadow:inset 0 0 0 1px rgba(52,211,153,.3)}
+.quiz-result{border-radius:16px;padding:12px;font-size:14px;margin-top:16px}
+.quiz-result.correct{background:rgba(16,185,129,.1);color:#a7f3d0}
+.quiz-result.wrong{background:rgba(245,158,11,.1);color:#fde68a}
+
+/* Buttons */
+.btn{border:none;border-radius:16px;padding:12px 20px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:linear-gradient(90deg,var(--cyan),var(--indigo));color:#0f172a}
+.btn-primary:hover{filter:brightness(1.1)}
+.btn-ghost{background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text2)}
+.btn-ghost:hover{background:rgba(255,255,255,.1)}
+.btn-mark{background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.2);color:#a5f3fc}
+.btn-mark:hover{background:rgba(34,211,238,.15)}
+.btn svg{width:16px;height:16px}
+
+/* Checklist items */
+.check-item{display:flex;align-items:flex-start;gap:12px;border-radius:16px;border:1px solid var(--border);padding:12px 16px;font-size:14px;color:var(--text2);cursor:pointer;transition:all .2s;background:rgba(2,6,23,.5)}
+.check-item:hover{background:rgba(255,255,255,.1)}
+.check-item.done{border-color:rgba(52,211,153,.2);background:rgba(52,211,153,.1);color:var(--white)}
+.check-item svg{width:16px;height:16px;flex-shrink:0;margin-top:2px}
+.check-item.done svg{color:var(--emerald)}
+.check-item:not(.done) svg{color:var(--text3)}
+
+/* Glossary card */
+.glossary-card{border-radius:28px;border:1px solid var(--border);background:var(--card);padding:20px;cursor:pointer;transition:all .2s;text-align:left}
+.glossary-card:hover{transform:translateY(-2px);background:rgba(255,255,255,.1)}
+.glossary-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.glossary-card h3{font-size:18px;font-weight:700;color:var(--white)}
+.glossary-card .tag{border-radius:99px;border:1px solid rgba(34,211,238,.2);background:rgba(34,211,238,.1);padding:4px 12px;font-size:12px;color:#a5f3fc}
+.glossary-card p{font-size:14px;color:var(--text2);line-height:1.7}
+.glossary-card .link{font-size:12px;color:var(--text3);margin-top:16px}
+
+/* Team card */
+.team-card{border-radius:28px;border:1px solid var(--border);background:var(--card);padding:20px}
+.team-card-icon{width:44px;height:44px;border-radius:16px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;color:var(--cyan);margin-bottom:12px}
+.team-card-icon svg{width:20px;height:20px}
+.team-card h3{font-size:15px;font-weight:700;color:var(--white)}
+.team-card .owner{font-size:14px;color:#a5f3fc;margin-top:8px}
+.team-card .info{font-size:14px;color:var(--text2);margin-top:16px;line-height:1.7}
+.team-card .info strong{color:var(--white);font-weight:600}
+
+/* Journey step */
+.journey-step{display:flex;gap:16px;border-radius:24px;background:rgba(2,6,23,.5);padding:16px}
+.journey-num{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--indigo));display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#0f172a;flex-shrink:0}
+.journey-step h4{font-size:15px;font-weight:600;color:var(--white)}
+.journey-step p{font-size:14px;color:var(--text3);margin-top:4px;line-height:1.6}
+
+/* KPI card */
+.kpi-card{border-radius:28px;border:1px solid var(--border);background:var(--card);padding:20px}
+.kpi-card-icon{width:44px;height:44px;border-radius:16px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;color:var(--cyan);margin-bottom:12px}
+.kpi-card-icon svg{width:20px;height:20px}
+.kpi-card h3{font-size:15px;font-weight:700;color:var(--white)}
+.kpi-card p{font-size:14px;color:var(--text2);margin-top:12px;line-height:1.7}
+
+/* Search */
+.search-box{border-radius:28px;border:1px solid var(--border);background:var(--card);padding:16px;margin-bottom:20px}
+.search-box input{width:100%;border-radius:16px;border:1px solid var(--border);background:rgba(2,6,23,.7);padding:12px 16px;font-size:14px;color:var(--white);outline:none;font-family:inherit}
+.search-box input::placeholder{color:var(--text3)}
+
+/* Nav actions */
+.nav-actions{display:flex;justify-content:space-between;gap:12px;margin-top:20px}
+
+/* Progress map */
+.progress-step{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.progress-circle{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:#0f172a;display:flex;align-items:center;justify-content:center;color:var(--text3)}
+.progress-circle.done{border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.15);color:var(--emerald)}
+.progress-circle svg{width:16px;height:16px}
+.progress-step-label{font-size:14px;color:var(--text2)}
+
+/* Section hidden */
+.section{display:none}
+.section.active{display:block}
+
+/* Responsive */
+@media(max-width:1024px){
+  .app{flex-direction:column}
+  .sidebar{width:100%;max-height:none;position:relative;border-right:none;border-bottom:1px solid var(--border)}
+  .nav{flex-direction:row;flex-wrap:wrap;gap:4px}
+  .nav-btn{padding:8px 12px;font-size:13px}
+  .split-main,.split-modules,.split-journey,.split-checklist{grid-template-columns:1fr}
+  .cards-4{grid-template-columns:repeat(2,1fr)}
+  .cards-3{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:640px){
+  .main{padding:16px}
+  .cards-2,.cards-4,.cards-3{grid-template-columns:1fr}
+  .header h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+<div class="app" id="app"></div>
+
+<script>
+// ─── DATA ───
+const modules = [
+  {id:"zamm-overview",title:"ZAMM: кто мы и что продаём",eta:"12 мин",priority:"Must Know",desc:"Быстрый вход в продукт, сегменты клиентов, ассортимент и то, что обещать нельзя.",points:80,icon:"building",
+    slides:[
+      {title:"Что важно понять в первый день",theory:["ZAMM — производитель офисной мебели с фокусом на B2B: офисы, переговорные, лекторные зоны, рабочие пространства.","Контуры продаж: проектный отдел, интернет-магазин, тендеры, дизайнеры/партнёры. У каждого своя логика.","Новичок быстрее адаптируется, если сразу понимает границу ассортимента."],example:"Клиент просит решение из Pinterest, которого нет в ассортименте. Верный ход — уточнить задачу и предложить близкий сценарий.",quiz:{q:"Что важнее в начале общения?",opts:["Назвать скидку","Понять задачу и не выйти за рамки ассортимента","Предложить дорогую конфигурацию"],correct:1},tip:"Говори про сценарий использования офиса, а не только про мебель.",warn:"Ошибка — соглашаться раньше, чем стало ясно, подходит ли запрос под матрицу."},
+      {title:"Основные контуры продаж",theory:["Проектный отдел — длинные сделки, КП, встречи, крупные бюджеты.","Интернет-магазин — быстрее, но требует точности в оформлении и ценах.","Тендеры — сроки, документы, конкурентное давление, высокая дисциплина."],example:"'Нужны 40 рабочих мест и переговорка' — проектная логика. Один стул с доставкой — интернет-магазин.",quiz:{q:"Какой канал требует самой длинной коммуникации?",opts:["Проектный отдел","Маркетплейс","Розничный заказ"],correct:0},tip:"Сначала определи контур сделки, потом формат касания.",warn:"Ошибка — одинаковый скрипт для тендера и интернет-магазина."}
+    ],checklist:["Понять разницу между контурами продаж","Изучить рамки ассортимента","Не обещать без подтверждения производства"]},
+  {id:"crm-process",title:"Как движется лид и сделка в Bitrix24",eta:"16 мин",priority:"Must Know",desc:"Логика работы в лидах, сделках, этапах и правилах контроля.",points:120,icon:"workflow",
+    slides:[
+      {title:"Лиды: первая скорость команды",theory:["Критично время первого касания — на старте теряется больше всего денег.","Стадии воронки: новые, обработка, недозвон, тендеры, причины провала.","Необработанный лид — проблема всей системы."],example:"Лид без движения должен уйти другому менеджеру или получить следующий шаг.",quiz:{q:"Почему важна скорость первого касания?",opts:["Для красоты CRM","В начале теряется горячий интерес","Для месячного отчёта"],correct:1},tip:"У лида всегда должен быть владелец, статус и действие.",warn:"Ошибка — похоронить лид после одного недозвона."},
+      {title:"Сделка: этапы и контроль",theory:["Сделка двигается только с достаточной информацией.","Обязательные поля: ЛПР, бюджет, сроки, потребность, следующий шаг.","На больших суммах без дисциплины всё ломается."],example:"'Клиент думает' — туман. 'Ждём согласование от АХО, звонок в четверг 15:00, бюджет подтверждён' — статус.",quiz:{q:"Какая запись полезнее?",opts:["Клиент думает","Тишина","Бюджет подтверждён, КП отправлено, звонок в четверг"],correct:2},tip:"Пиши так, чтобы коллега за 20 секунд понял температуру сделки.",warn:"Ошибка — двигать этапы без подтверждения."}
+    ],checklist:["Логика стадий лидов","Обязательные поля в сделке","Формулировать следующий шаг"]},
+  {id:"communication",title:"Коммуникация: как говорить по-ZAMM",eta:"15 мин",priority:"Must Know",desc:"Как задавать вопросы и вести клиента к следующему шагу.",points:100,icon:"phone",
+    slides:[
+      {title:"Не просто ответить, а понять задачу",theory:["Уточнение задачи: кто клиент, объект, масштаб, сроки, кто решает.","Один точный вопрос экономит десятки сообщений.","Живое общение без канцелярита."],example:"Слабо: 'Кресла есть'. Сильно: 'Для офиса, переговорной или лекторной? Серийные или проект?'",quiz:{q:"Какой вопрос полезнее?",opts:["Какой бюджет?","Для какого пространства подбираете?","Готовы платить?"],correct:1},tip:"Сначала контекст, потом продукт.",warn:"Ошибка — отвечать на поверхностный запрос без уточнения."},
+      {title:"Что делает сообщение сильным",theory:["Показывает понимание задачи, ценность и ведёт к действию.","Язык пользы: презентабельность, устойчивость, скорость запуска.","Избегай пустых оборотов."],example:"'Для офиса важна не только цена, но и поведение столов под нагрузкой. Наши решения — для рабочего сценария.'",quiz:{q:"Что усиливает сообщение?",opts:["Общие обещания","Связка задачи и пользы","Много прилагательных"],correct:1},tip:"Отвечай на скрытый вопрос: 'Почему продолжать с вами?'",warn:"Ошибка — длинно, но без следующего шага."}
+    ],checklist:["5 уточняющих вопросов","Писать через задачу клиента","Фиксировать следующий шаг"]},
+  {id:"team-rules",title:"Правила команды и эскалации",eta:"10 мин",priority:"Should Know",desc:"Командная этика и когда звать руководителя.",points:70,icon:"shield",
+    slides:[
+      {title:"Командная гигиена",theory:["Нельзя дёргать чужих клиентов или закрывать сделки молча.","Перед закрытием провала — объяснить причину и действия.","На крупных кейсах подтягивай руководителя заранее."],example:"Перед закрытием: написать причины, что сделано, что мешает.",quiz:{q:"Что сделать перед провалом?",opts:["Сразу закрыть","Описать причины и синхронизироваться","Перестать отвечать"],correct:1},tip:"Делай действия понятными и проверяемыми.",warn:"Ошибка — прятать проблему до последнего."},
+      {title:"Как эскалировать",theory:["Когда влияет на деньги, сроки или обещания клиенту.","Факты: сумма, этап, риск, что сделано, что нужно.","Конкретность = скорость помощи."],example:"Плохо: 'Помогите'. Хорошо: 'Сделка 1,4 млн, дизайнер игнорирует 3 дня, нужен сценарий.'",quiz:{q:"Что делает эскалацию полезной?",opts:["Эмоции","Факты + риск + решение","Длинное сообщение"],correct:1},tip:"Руководитель решает за минуту.",warn:"Ошибка — эскалировать слишком поздно."}
+    ],checklist:["Прозрачность по проблемным сделкам","Когда нужна эскалация","Формулировать через факты"]},
+  {id:"metrics-kpi",title:"Метрики, KPI и воронка",eta:"14 мин",priority:"Should Know",desc:"Какие цифры управляют продажами.",points:90,icon:"chart",
+    slides:[
+      {title:"На что смотрит руководитель",theory:["Выручка запаздывает. Нужны: скорость ответа, лиды, конверсия, КП, счета.","Ранние сигналы: проседание активности, зависшие сделки.","Прозрачная воронка показывает узкое место."],example:"Одинаковая выручка у двоих — один стабильно ведёт воронку, другой случайно закрыл крупное.",quiz:{q:"Какая метрика раньше показывает проблему?",opts:["Выручка","Скорость ответа и конверсия","Эмодзи в чатах"],correct:1},tip:"Цифры — история поведения, не наказание.",warn:"Ошибка — лечить выручку без разбора этапов."},
+      {title:"Как читать просадку",theory:["Ищем разрыв: мало лидов, слабые касания, КП не дожаты.","Причинно-следственная цепочка показывает точку вмешательства.","Не спорь с цифрами — используй как навигацию."],example:"400 лидов, мало оплат — вопрос в качестве обработки.",quiz:{q:"Подход при просадке?",opts:["Обвинить маркетинг","Разобрать путь по этапам","Ждать конца месяца"],correct:1},tip:"Видь систему, а не симптом.",warn:"Ошибка — одна причина для сложной проблемы."}
+    ],checklist:["Ежедневные показатели","Конверсия как цепочка","Точки провала"]},
+  {id:"first-deals",title:"Первые 7 дней: старт",eta:"11 мин",priority:"Must Know",desc:"Доступы, обучение, первые касания и правила помощи.",points:110,icon:"play",
+    slides:[
+      {title:"Старт без перегруза",theory:["Не всё сразу. Базовый маршрут: доступы, продукт, CRM, первое касание.","Первые задачи: карточки, реактивация, КП.","Просить помощь нормально."],example:"Хороший результат — не миллион, а корректная коммуникация и порядок в CRM.",quiz:{q:"Правильный приоритет?",opts:["Сложные тендеры","Базовый маршрут","Работать интуитивно"],correct:1},tip:"Побеждает тот, кто быстрее собирает систему.",warn:"Ошибка — хвататься за всё."},
+      {title:"Хороший первый результат",theory:["Признаки: точные вопросы, внятные карточки, следующий шаг.","Управляемость важнее объёма.","Через 5–7 дней — самостоятельная ориентация."],example:"Корректные сделки, звонки, КП и понятные комментарии.",quiz:{q:"Что показывает качество?",opts:["Хаотичная активность","Понятные действия и следующие шаги","Количество сообщений"],correct:1},tip:"Стань предсказуемо полезным.",warn:"Ошибка — результат = только оплата."}
+    ],checklist:["Получить доступы","2–3 тренировочных сценария","Первые карточки без ошибок"]},
+  {id:"customer-path",title:"Путь клиента",eta:"13 мин",priority:"Nice to Know",desc:"Что чувствует клиент и где создаётся или теряется доверие.",points:75,icon:"target",
+    slides:[
+      {title:"Логика пути клиента",theory:["Цепочка ощущений: скорость ответа, понимание задачи, обещания по срокам.","Микроподтверждения: ответ, уточнение, предложение, счёт.","Чувствительны стыки между отделами."],example:"Продукт проигрывает, если клиент трижды повторяет вводные.",quiz:{q:"Что рушит доверие?",opts:["Понятный процесс","Разрывы в коммуникации","Короткое сообщение"],correct:1},tip:"Смотри глазами клиента.",warn:"Ошибка — ожидать терпения к вашим сбоям."},
+      {title:"Где ZAMM выигрывает",theory:["Продукт + скорость + коммуникация + надёжность.","Показывай офисный контекст: нагрузки, срок службы, пространство.","Эксперт > диспетчер каталога."],example:"Вместо 'столы и кресла' — 'решение под ваш сценарий без лишнего обслуживания'.",quiz:{q:"В чём сила ZAMM?",opts:["Каталог","Решение под сценарий","Обещать всё"],correct:1},tip:"Продавай результат, а не предмет.",warn:"Ошибка — ценность = только цена."}
+    ],checklist:["Путь от контакта до запуска","3 точки доверия","Формулировки решения"]}
+];
+
+const glossary = [
+  {term:"Лид",def:"Первичный входящий запрос, ещё не сделка.",mod:"crm-process",tag:"CRM"},
+  {term:"Сделка",def:"Карточка коммерческой возможности с движением к оплате.",mod:"crm-process",tag:"CRM"},
+  {term:"ЛПР",def:"Лицо, принимающее решение.",mod:"crm-process",tag:"Продажи"},
+  {term:"КП",def:"Коммерческое предложение — точка перехода к согласованию.",mod:"communication",tag:"Продажи"},
+  {term:"Реактивация",def:"Возврат остывших клиентов в диалог.",mod:"first-deals",tag:"Продажи"},
+  {term:"Причина провала",def:"Фиксация причины потери сделки для аналитики.",mod:"team-rules",tag:"Контроль"},
+  {term:"Следующий шаг",def:"Конкретное действие с датой продолжения.",mod:"communication",tag:"Продажи"},
+  {term:"Воронка",def:"Путь клиента от запроса до оплаты.",mod:"metrics-kpi",tag:"Аналитика"},
+  {term:"Конверсия",def:"Переход между этапами. Показывает качество.",mod:"metrics-kpi",tag:"Аналитика"},
+  {term:"Проектная сделка",def:"Сложная конфигурация, длинный цикл.",mod:"zamm-overview",tag:"Процессы"},
+  {term:"Тендер",def:"Закупка с документами и конкуренцией.",mod:"zamm-overview",tag:"Процессы"},
+  {term:"Запуск в производство",def:"Заказ уходит в исполнение.",mod:"customer-path",tag:"Процессы"}
+];
+
+const faqData = [
+  {cat:"Продукт",q:"Клиент просит не из ассортимента?",a:"Не обещать. Уточнить задачу, предложить близкое."},
+  {cat:"CRM",q:"Можно написать 'клиент думает'?",a:"Нет. Нужен следующий шаг с датой и ответственным."},
+  {cat:"Коммуникация",q:"Как не быть навязчивым?",a:"Точные вопросы и экспертная логика."},
+  {cat:"Эскалации",q:"Когда звать руководителя?",a:"Когда влияет на деньги, сроки или сделка застряла."},
+  {cat:"Метрики",q:"Почему не хватает выручки?",a:"Она запаздывает. Нужны ранние сигналы."},
+  {cat:"Старт",q:"Норма для новичка за неделю?",a:"Корректные карточки, грамотные вопросы, следующий шаг."},
+  {cat:"Команда",q:"Клиент чей-то — что делать?",a:"Проверить закрепление, синхронизироваться."},
+  {cat:"Сделки",q:"Быстро закрыть проблемную?",a:"Только после описания причин и синхронизации."}
+];
+
+const teamData = [
+  {role:"Руководство продажами",owner:"Руководитель направления",area:"План, воронка, CRM, спорные сделки",ask:"Крупные суммы, блокеры"},
+  {role:"Проектный отдел",owner:"Москва / СПб",area:"Проектные сделки, встречи, крупные клиенты",ask:"Сложные проекты, дожим"},
+  {role:"Интернет-магазин",owner:"Отдельный контур",area:"Быстрые заказы, точность оформления",ask:"Ошибки, цены, маркетплейсы"},
+  {role:"Тендерный отдел",owner:"Руководитель тендеров",area:"Тендеры, документы, дедлайны",ask:"Процедуры, документы"},
+  {role:"Маркетинг",owner:"Маркетинговая команда",area:"Лидогенерация, акции, трафик",ask:"Каналы, контент"},
+  {role:"Производство",owner:"Операционный контур",area:"Сроки, запуск заказов",ask:"Исполнение, ограничения"}
+];
+
+const firstDays = [
+  {group:"День 1",items:["Получить доступы: CRM, чаты, почта, телефония","Понять структуру отделов","Пройти модуль по продукту","Посмотреть 3–5 сильных карточек в CRM"]},
+  {group:"День 2–3",items:["Отработать первое касание с наставником","Писать следующий шаг в CRM","Разобрать 5 реальных провалов","Подготовить 2–3 пробных сообщения"]},
+  {group:"Неделя 1",items:["Обработать пул лидов","Оформить 3–5 карточек","Провести 1–2 эскалации","Показать понимание движения сделки"]}
+];
+
+const kpis = [
+  {name:"Время первого ответа",why:"Успевает ли команда подхватывать интерес."},
+  {name:"Обработанные лиды",why:"Насколько поток разбирается."},
+  {name:"Конверсия лид → сделка",why:"Качество первичного контакта."},
+  {name:"КП / счета / встречи",why:"Промежуточные шаги силы менеджера."},
+  {name:"Средний чек",why:"Структура продаж по сегментам."},
+  {name:"Скорость по этапам",why:"Зависания и потеря контроля."}
+];
+
+const journeySteps = [
+  ["Первое касание","Скорость и адекватность"],["Уточнение задачи","Сценарий, масштаб, ЛПР"],["Предложение решения","КП или релевантные позиции"],
+  ["Согласование","Контроль следующего шага"],["Счёт / оплата","Уверенность и прозрачность"],["Запуск","Обещания и координация"]
+];
+
+// ─── ICONS (SVG strings) ───
+const icons = {
+  sparkles:'<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/>',
+  home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  layers:'<path d="m12.8 2.2a2 2 0 0 0-1.6 0L2.6 6.1a1 1 0 0 0 0 1.8l8.6 3.9a2 2 0 0 0 1.6 0l8.6-3.9a1 1 0 0 0 0-1.8z"/><path d="m22 17.6-9.2 4.2a2 2 0 0 1-1.6 0L2 17.6"/><path d="m22 12.6-9.2 4.2a2 2 0 0 1-1.6 0L2 12.6"/>',
+  book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+  clipboard:'<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
+  target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  trending:'<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+  chevron:'<path d="M9 18l6-6-6-6"/>',
+  check:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  checksq:'<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+  circle:'<circle cx="12" cy="12" r="10"/>',
+  trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16.5 12"/>',
+  award:'<circle cx="12" cy="8" r="6"/><path d="M15.5 12.9 17 22l-5-3-5 3 1.5-9.1"/>',
+  arrow:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  building:'<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/>',
+  workflow:'<rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/>',
+  phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.1 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+  chart:'<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  play:'<circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/>',
+  msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  star:'<path d="M12 2l3.1 6.3L22 9.3l-5 4.9 1.2 6.9L12 17.8l-6.2 3.2L7 14.1 2 9.3l6.9-1L12 2z"/>',
+  alert:'<path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>'
+};
+function svg(name,cls=""){return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${cls}">${icons[name]||''}</svg>`;}
+
+const modIcon={building:"building",workflow:"workflow",phone:"phone",shield:"shield",chart:"chart",play:"play",target:"target"};
+
+// ─── STATE ───
+let state = {
+  section:"dashboard", activeModule:0, activeSlide:0,
+  completed: modules.map(()=>false),
+  tasks: firstDays.flatMap(s=>s.items).map(()=>false),
+  quiz:{}, faqViewed:0
+};
+
+function getCompletedModules(){return state.completed.filter(Boolean).length;}
+function getCompletedTasks(){return state.tasks.filter(Boolean).length;}
+function getTotalTasks(){return state.tasks.length;}
+function getPoints(){return modules.reduce((s,m,i)=>s+(state.completed[i]?m.points:0),0)+getCompletedTasks()*5;}
+function getProgress(){const t=getTotalTasks();return Math.round(((getCompletedModules()+getCompletedTasks()/t)/(modules.length+1))*100);}
+
+// ─── RENDER ───
+function render(){
+  const app=document.getElementById('app');
+  app.innerHTML=renderSidebar()+`<div class="main">${renderHeader()}${renderSection()}</div>`;
+  bindEvents();
+}
+
+function renderSidebar(){
+  const p=getProgress(),cm=getCompletedModules(),pts=getPoints();
+  const navItems=[
+    {id:"dashboard",label:"Dashboard",icon:"home"},{id:"modules",label:"Модули",icon:"layers"},
+    {id:"glossary",label:"Глоссарий",icon:"book"},{id:"faq",label:"FAQ",icon:"help"},
+    {id:"checklist",label:"Первые дни",icon:"clipboard"},{id:"team",label:"Команда",icon:"users"},
+    {id:"journey",label:"Путь клиента",icon:"target"},{id:"kpi",label:"KPI",icon:"trending"}
+  ];
+  const badges=[];
+  if(state.completed.some(Boolean))badges.push("Первый модуль");
+  if(getCompletedModules()>=3)badges.push("3 модуля");
+  if(state.faqViewed>=5)badges.push("FAQ Explorer");
+  if(getCompletedTasks()>=4)badges.push("Первые шаги");
+  if(state.completed.every(Boolean)&&getCompletedTasks()>=6)badges.push("Onboarding Hero");
+
+  return `<aside class="sidebar">
+    <div class="logo-row"><div class="logo-icon">${svg('sparkles')}</div><div><div class="logo-label">Onboarding Hub</div><div class="logo-title">ZAMM</div></div></div>
+    <div class="progress-box"><div class="progress-header"><span>Прогресс</span><span>${p}%</span></div><div class="progress-bar"><div class="progress-fill" style="width:${p}%"></div></div>
+      <div class="stats-grid"><div class="stat-mini"><div class="stat-mini-label">Модули</div><div class="stat-mini-value">${cm}/${modules.length}</div></div><div class="stat-mini"><div class="stat-mini-label">Очки</div><div class="stat-mini-value">${pts}</div></div></div></div>
+    <nav class="nav">${navItems.map(n=>`<button class="nav-btn ${state.section===n.id?'active':''}" data-nav="${n.id}">${svg(n.icon)} <span>${n.label}</span></button>`).join('')}</nav>
+    <div class="badges-box"><div class="badges-title">${svg('award')} Бейджи</div><div class="badge-list">${badges.length?badges.map(b=>`<span class="badge">${b}</span>`).join(''):'<span class="badge-empty">Начни с первого модуля</span>'}</div></div>
+  </aside>`;
+}
+
+function renderHeader(){
+  const p=getProgress(),cm=getCompletedModules(),ct=getCompletedTasks(),tt=getTotalTasks();
+  const m=modules[state.activeModule];
+  const titles={dashboard:"Онбординг ZAMM: старт без хаоса",modules:m.title,glossary:"Глоссарий ZAMM",faq:"Частые вопросы",checklist:"Чеклист первых дней",team:"Кто за что отвечает",journey:"Путь клиента",kpi:"Метрики и KPI"};
+  const crumbsMap={dashboard:["Главная"],modules:["Обучение",m.title],glossary:["База знаний","Глоссарий"],faq:["База знаний","FAQ"],checklist:["Первые дни"],team:["Команда"],journey:["Путь клиента"],kpi:["Метрики"]};
+  const crumbs=crumbsMap[state.section]||[];
+  return `<header class="header">
+    <div class="crumbs">${crumbs.map((c,i)=>`<span class="${i===crumbs.length-1?'current':''}">${c}</span>${i<crumbs.length-1?svg('chevron'):''}`).join('')}</div>
+    <div class="header-content"><div><h1>${titles[state.section]}</h1><p class="subtitle">Продукт, CRM, коммуникация, правила команды, путь клиента и логика воронки.</p></div>
+    <div class="header-progress"><div class="header-progress-label"><span>Progress</span><span>${p}%</span></div><div class="progress-bar"><div class="progress-fill" style="width:${p}%"></div></div>
+    <div class="header-progress-stats"><span>${svg('check')} ${cm} мод.</span><span>${svg('checksq')} ${ct}/${tt}</span></div></div></div></header>`;
+}
+
+function renderSection(){
+  switch(state.section){
+    case 'dashboard': return renderDashboard();
+    case 'modules': return renderModules();
+    case 'glossary': return renderGlossary();
+    case 'faq': return renderFaq();
+    case 'checklist': return renderChecklist();
+    case 'team': return renderTeam();
+    case 'journey': return renderJourney();
+    case 'kpi': return renderKpi();
+    default: return '';
+  }
+}
+
+function renderDashboard(){
+  const cm=getCompletedModules(),ct=getCompletedTasks(),tt=getTotalTasks(),pts=getPoints();
+  return `<div class="space-y">
+    <div class="cards-grid cards-4">
+      ${statCard('layers','Модули',`${cm}/${modules.length}`,'Порядок сверху вниз')}
+      ${statCard('clipboard','Чеклист',`${ct}/${tt}`,'Первые дни')}
+      ${statCard('trophy','Очки',pts,'За модули и действия')}
+      ${statCard('clock','Время','~90 мин','Для уверенного старта')}
+    </div>
+    <div class="split split-main">
+      <div class="block"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><div><h2>Рекомендованный маршрут</h2><p style="font-size:14px;color:var(--text3);margin-top:4px">База → самостоятельность → контекст</p></div><span class="badge" style="border-color:rgba(34,211,238,.2);background:rgba(34,211,238,.1);color:#a5f3fc">Must → Should → Nice</span></div>
+        <div class="cards-grid cards-2">${modules.map((m,i)=>`<button class="module-card" data-openmod="${i}"><div class="module-card-header"><div class="module-card-icon">${svg(m.icon)}</div><span class="module-card-badge ${state.completed[i]?'done':'pending'}">${state.completed[i]?'Пройден':'Не начат'}</span></div><div class="module-card-step">Шаг ${i+1}</div><h3>${m.title}</h3><p>${m.desc}</p><div class="module-card-footer"><span>${m.eta}</span><span>${m.priority}</span></div></button>`).join('')}</div></div>
+      <div class="space-y">
+        <div class="block"><h3>Совет от команды</h3><p>В ZAMM быстрее адаптируются те, кто не пытается выглядеть всезнайкой. Лучше уточнить, чем пообещать невозможное.</p></div>
+        <div class="block block-warn"><div class="block-header text-rose">${svg('alert')} Частая ошибка</div><p>Думать, что хороший менеджер — тот, кто много говорит. Ценнее тот, кто понимает контекст и не создаёт хаос.</p></div>
+        <div class="block"><h3>Карта прогресса</h3>${[{l:"База",d:cm>=2},{l:"Самостоятельность",d:cm>=4},{l:"Командная зрелость",d:cm>=6},{l:"Контекст",d:cm>=modules.length}].map((s,i)=>`<div class="progress-step"><div class="progress-circle ${s.d?'done':''}">${s.d?svg('check'):svg('circle')}</div><span class="progress-step-label">${i+1}. ${s.l}</span></div>`).join('')}</div>
+      </div>
+    </div></div>`;
+}
+
+function statCard(icon,title,value,hint){
+  return `<div class="stat-card"><div class="stat-card-icon">${svg(icon)}</div><div class="stat-card-label">${title}</div><div class="stat-card-value">${value}</div><div class="stat-card-hint">${hint}</div></div>`;
+}
+
+function renderModules(){
+  const m=modules[state.activeModule],sl=m.slides[state.activeSlide],qk=`${state.activeModule}-${state.activeSlide}`;
+  return `<div class="split split-modules">
+    <div class="space-y">${modules.map((mod,i)=>`<button class="module-card ${i===state.activeModule?'active':''}" data-openmod="${i}" style="${i===state.activeModule?'border-color:rgba(34,211,238,.2);background:rgba(34,211,238,.1)':''}"><div class="module-card-header"><div class="module-card-icon">${svg(mod.icon)}</div><span class="module-card-badge ${state.completed[i]?'done':'pending'}">${state.completed[i]?'Готово':'В процессе'}</span></div><div style="font-size:14px;font-weight:600;color:var(--white)">${mod.title}</div><p>${mod.desc}</p><div class="module-card-footer"><span>${mod.eta}</span><span>${mod.priority}</span></div></button>`).join('')}</div>
+    <div class="block">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:16px">
+        <div><div style="font-size:11px;text-transform:uppercase;letter-spacing:.2em;color:rgba(34,211,238,.8);margin-bottom:8px">${m.priority} · ${m.eta}</div><h2 style="font-size:24px">${sl.title}</h2><p style="margin-top:8px">${m.desc}</p></div>
+        <button class="btn btn-mark" data-markmod="${state.activeModule}">${state.completed[state.activeModule]?'Снять':'Пройден'}</button>
+      </div>
+      <div class="slide-dots">${m.slides.map((_,i)=>`<div class="slide-dot ${i<=state.activeSlide?'active':''}"></div>`).join('')}</div>
+      <div class="split" style="grid-template-columns:1.05fr .95fr;gap:20px">
+        <div class="space-y">
+          <div class="block block-dark"><div class="block-header text-white">${svg('book')} Теория</div>${sl.theory.map(t=>`<p>${t}</p>`).join('')}</div>
+          <div class="block block-info"><div class="block-header text-indigo">${svg('msg')} Пример</div><p>${sl.example}</p></div>
+          <div class="cards-grid cards-2">
+            <div class="block block-tip"><div class="block-header text-emerald">${svg('star')} Совет</div><p>${sl.tip}</p></div>
+            <div class="block block-warn"><div class="block-header text-rose">${svg('alert')} Ошибка</div><p>${sl.warn}</p></div>
+          </div>
+        </div>
+        <div class="space-y">
+          <div class="block block-dark"><div class="block-header text-white">${svg('help')} Квиз</div><p style="margin-bottom:16px">${sl.quiz.q}</p>
+            ${sl.quiz.opts.map((o,i)=>{const chosen=state.quiz[qk]===i;const answered=state.quiz[qk]!==undefined;const correct=i===sl.quiz.correct;return `<button class="quiz-option ${chosen?'chosen':''} ${answered&&correct?'correct-ring':''}" data-quiz="${qk}" data-qi="${i}">${o}</button>`;}).join('')}
+            ${state.quiz[qk]!==undefined?`<div class="quiz-result ${state.quiz[qk]===sl.quiz.correct?'correct':'wrong'}">${state.quiz[qk]===sl.quiz.correct?'Верно!':'Перечитай теорию и пример.'}</div>`:''}
+          </div>
+          <div class="block"><div class="block-header text-white">${svg('clipboard')} Чеклист</div>${m.checklist.map(c=>`<div style="background:rgba(2,6,23,.5);border-radius:16px;padding:12px 16px;font-size:14px;color:var(--text2);margin-bottom:8px">${c}</div>`).join('')}</div>
+          <div class="nav-actions"><button class="btn btn-ghost" data-prev>Назад</button><button class="btn btn-primary" data-next>${state.activeSlide>=m.slides.length-1?'Завершить':'Далее'} ${svg('arrow')}</button></div>
+        </div>
+      </div>
+    </div></div>`;
+}
+
+function renderGlossary(){
+  const q=document.querySelector('.search-input')?.value?.toLowerCase()||'';
+  const filtered=q?glossary.filter(g=>`${g.term} ${g.def} ${g.tag}`.toLowerCase().includes(q)):glossary;
+  return `<div class="space-y"><div class="search-box"><input class="search-input" placeholder="Поиск по терминам..." data-search="glossary" value=""></div>
+    <div class="cards-grid cards-3">${filtered.map(g=>`<button class="glossary-card" data-openmod="${modules.findIndex(m=>m.id===g.mod)}"><div class="glossary-card-header"><h3>${g.term}</h3><span class="tag">${g.tag}</span></div><p>${g.def}</p><div class="link">Открыть модуль →</div></button>`).join('')}</div></div>`;
+}
+
+function renderFaq(){
+  const filtered=faqData;
+  return `<div class="space-y"><div class="search-box"><input class="search-input" placeholder="Поиск по вопросам..." data-search="faq"></div>
+    <div class="cards-grid cards-2">${filtered.map((f,i)=>`<div class="block" style="cursor:pointer" data-faqview><div style="margin-bottom:12px"><span class="badge" style="border-color:rgba(129,140,248,.2);background:rgba(129,140,248,.1);color:#c7d2fe">${f.cat}</span></div><h3 style="font-size:15px">${f.q}</h3><p style="margin-top:12px">${f.a}</p></div>`).join('')}</div></div>`;
+}
+
+function renderChecklist(){
+  let idx=0;
+  const ct=getCompletedTasks(),tt=getTotalTasks();
+  return `<div class="split split-checklist"><div class="space-y">${firstDays.map(s=>`<div class="block"><h2 style="margin-bottom:16px">${s.group}</h2><div class="space-y">${s.items.map(item=>{const done=state.tasks[idx];const html=`<div class="check-item ${done?'done':''}" data-task="${idx}">${done?svg('check'):svg('circle')}<span>${item}</span></div>`;idx++;return html;}).join('')}</div></div>`).join('')}</div>
+    <div class="space-y"><div class="block"><h3>Статус</h3><div class="progress-bar"><div class="progress-fill" style="width:${Math.round(ct/tt*100)}%"></div></div><p style="margin-top:12px">${ct} из ${tt}</p></div>
+    <div class="block block-cyan"><h3 style="color:#a5f3fc">Хороший старт</h3><p>— Не теряет лиды</p><p>— CRM читаема</p><p>— Рамки ассортимента</p><p>— Структурные эскалации</p></div></div></div>`;
+}
+
+function renderTeam(){
+  return `<div class="cards-grid cards-3">${teamData.map(t=>`<div class="team-card"><div class="team-card-icon">${svg('users')}</div><h3>${t.role}</h3><div class="owner">${t.owner}</div><div class="info"><strong>Зона:</strong> ${t.area}</div><div class="info"><strong>Обращаться:</strong> ${t.ask}</div></div>`).join('')}</div>`;
+}
+
+function renderJourney(){
+  return `<div class="split split-journey"><div class="block"><h2 style="margin-bottom:20px">Путь клиента</h2><div class="space-y">${journeySteps.map(([t,d],i)=>`<div class="journey-step"><div class="journey-num">${i+1}</div><div><h4>${t}</h4><p>${d}</p></div></div>`).join('')}</div></div>
+    <div class="space-y"><div class="block"><h3>Где выигрываем</h3><p>— Быстро отвечаем</p><p>— Решение под сценарий</p><p>— Ясный следующий шаг</p><p>— Не обещаем лишнего</p></div>
+    <div class="block block-warn"><h3 style="color:var(--rose)">Где ломается</h3><p>— Медленный ответ</p><p>— Неточный подбор</p><p>— Разрывы между отделами</p><p>— Нет ясности после КП</p></div></div></div>`;
+}
+
+function renderKpi(){
+  return `<div class="space-y"><div class="cards-grid cards-3">${kpis.map(k=>`<div class="kpi-card"><div class="kpi-card-icon">${svg('chart')}</div><h3>${k.name}</h3><p>${k.why}</p></div>`).join('')}</div>
+    <div class="split" style="grid-template-columns:1fr 1fr">
+      <div class="block"><h3>Как читать воронку</h3><p>1. Считай качественные шаги до денег.</p><p>2. Поток есть, оплат нет — ищи провал в КП.</p><p>3. Активность без результата — проверь вопросы.</p><p>4. Долго висят — туман по ЛПР или бюджету.</p></div>
+      <div class="block block-amber"><h3 style="color:var(--amber)">Логика руководителя</h3><p>— Просадка не случайна.</p><p>— CRM для управляемости.</p><p>— Сильный менеджер = цифры + процесс.</p></div>
+    </div></div>`;
+}
+
+// ─── EVENTS ───
+function bindEvents(){
+  document.querySelectorAll('[data-nav]').forEach(btn=>btn.onclick=()=>{state.section=btn.dataset.nav;render();});
+  document.querySelectorAll('[data-openmod]').forEach(btn=>btn.onclick=()=>{state.activeModule=+btn.dataset.openmod;state.activeSlide=0;state.section='modules';render();});
+  document.querySelectorAll('[data-markmod]').forEach(btn=>btn.onclick=()=>{const i=+btn.dataset.markmod;state.completed[i]=!state.completed[i];render();});
+  document.querySelectorAll('[data-next]').forEach(btn=>btn.onclick=()=>{const m=modules[state.activeModule];if(state.activeSlide>=m.slides.length-1){state.completed[state.activeModule]=true;}else{state.activeSlide++;}render();});
+  document.querySelectorAll('[data-prev]').forEach(btn=>btn.onclick=()=>{if(state.activeSlide>0)state.activeSlide--;render();});
+  document.querySelectorAll('[data-quiz]').forEach(btn=>btn.onclick=()=>{state.quiz[btn.dataset.quiz]=+btn.dataset.qi;render();});
+  document.querySelectorAll('[data-task]').forEach(el=>el.onclick=()=>{const i=+el.dataset.task;state.tasks[i]=!state.tasks[i];render();});
+  document.querySelectorAll('[data-faqview]').forEach(el=>el.onclick=()=>{state.faqViewed++;render();});
+  document.querySelectorAll('[data-search]').forEach(input=>{input.oninput=()=>render();});
+}
+
+render();
+</script>
+</body>
+</html>
